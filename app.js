@@ -430,15 +430,21 @@ function field(labelText, input, optional) {
   form.append(l, input);
   return input;
 }
+// Every text field has spellcheck off (2026-12-14): a browser's cloud spellchecker (Chrome's enhanced spell
+// check, Edge's Microsoft Editor) would send what is typed - access points, data flows, notes - to its maker.
+function noSpell(el) {
+  el.spellcheck = false;
+  return el;
+}
 function textInput(name, value) {
   const i = document.createElement('input');
   i.type = 'text'; i.name = name; i.value = value || '';
-  return i;
+  return noSpell(i);
 }
 function textArea(name, value, rows = 2) {
   const t = document.createElement('textarea');
   t.name = name; t.value = value || ''; t.rows = rows;
-  return t;
+  return noSpell(t);
 }
 
 // One undo step per text edit, taken before its first keystroke, so Undo goes back to the text as it was.
@@ -540,6 +546,7 @@ function assetsEditor(n) {
       const li = document.createElement('li');
       const name = document.createElement('input');
       name.type = 'text'; name.value = a.name; name.placeholder = 'Name';
+      noSpell(name);
       const step = undoStep(name);
       name.addEventListener('input', () => { step(); a.name = name.value; draw(); autosave(); });
       const type = document.createElement('select');
@@ -712,6 +719,9 @@ function buildDocPanel() {
     s.textContent = 'System under consideration (SuC)';
     const si = document.createElement('textarea');
     si.id = 'docSuc'; si.rows = 3; si.placeholder = 'Scope, perimeter, essential functions…';
+    // These two sit outside #propForm, so they don't get its autocomplete="off": set it here, so the browser
+    // keeps no form history of them either.
+    for (const el of [ti, si]) { noSpell(el); el.setAttribute('autocomplete', 'off'); }
     extra.append(t, ti, s, si);
     empty.prepend(extra);
     ti.addEventListener('input', () => { doc.title = ti.value; autosave(); });
